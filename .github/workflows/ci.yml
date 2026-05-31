@@ -23,6 +23,9 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      # Ensure every migration has a down() and a human-readable name
+      - name: Lint migrations
+        run: npm run migration:lint
 
   lint-frontend:
     name: Lint / Frontend
@@ -120,6 +123,13 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      # Run migrations against the test DB before starting the suite.
+      # NODE_ENV=test keeps synchronize:false so the schema comes purely
+      # from migrations — this validates the migration files are correct.
+      - name: Run migrations
+        run: npm run migration:run
+        env:
+          NODE_ENV: production   # force migrationsRun path in typeorm.config
       - run: npm run test:e2e
 
   # ── Contracts ────────────────────────────────────────────────────────────────

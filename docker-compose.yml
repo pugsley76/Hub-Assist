@@ -1,4 +1,19 @@
 services:
+  # ---------------------------------------------------------------------------
+  # Migration runner — runs once before the backend starts, then exits.
+  # In production, this ensures schema is always up-to-date before traffic
+  # is accepted (expand/contract pattern for zero-downtime deployments).
+  # ---------------------------------------------------------------------------
+  migrate:
+    build: ./backend
+    command: npm run migration:run
+    env_file:
+      - ./backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   backend:
     build: ./backend
     ports:
@@ -10,10 +25,12 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/health"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/v1/health/live"]
       interval: 30s
-      timeout: 10s
+      timeout: 5s
       retries: 3
       start_period: 15s
 
