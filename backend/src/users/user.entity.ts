@@ -1,4 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, DeleteDateColumn } from 'typeorm';
+import { ProfilePictureUrls } from '../cloudinary/cloudinary.constants';
 
 export enum UserRole {
   ADMIN = 'admin',
@@ -36,18 +37,32 @@ export class User {
   @Column({ type: 'timestamp', nullable: true })
   otpExpiry?: Date;
 
-   @Column({ default: false })
-   isVerified: boolean;
+  @Column({ default: false })
+  isVerified: boolean;
 
-   @Column({ default: true })
-   isActive: boolean;
+  @Column({ default: true })
+  isActive: boolean;
 
-   @Column({ nullable: true })
-   profilePicture?: string;
+  /**
+   * @deprecated Use `profilePictureUrls` instead.
+   * Kept for backward-compatibility; returns the `avatar` variant URL when set.
+   * Will be removed in a future major version.
+   */
+  @Column({ nullable: true })
+  profilePicture?: string;
 
-   @CreateDateColumn()
-   createdAt!: Date;
+  /**
+   * JSONB object storing three Cloudinary variant URLs:
+   *  - `thumbnail` – 50×50  (comment threads, badges)
+   *  - `avatar`    – 200×200 (profile cards, nav bars)
+   *  - `full`      – 800×800 (profile detail pages)
+   */
+  @Column({ type: 'jsonb', nullable: true })
+  profilePictureUrls?: ProfilePictureUrls;
 
-   @DeleteDateColumn({ nullable: true })
-   deletedAt?: Date;
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @DeleteDateColumn({ nullable: true })
+  deletedAt?: Date;
 }
